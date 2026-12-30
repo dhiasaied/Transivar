@@ -1,0 +1,68 @@
+[project]
+name = "transivar"
+version = "0.1.0"
+description = "Gestion du transit et des opérations douanières"
+requires-python = ">=3.13,<3.14"
+dependencies = ["transivar-shared", "transivar-server", "transivar-desktop"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2",
+    "mypy>=2.5",
+    "pixeltable-pgserver>=0.7.2",
+    "pypdf>=7.4.2",
+    "pytest>=9.2",
+    "pytest-qt>=4.5",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17",
+    "types-openpyxl",
+    "types-reportlab>=5.1.3.20261229",
+]
+installateur = [
+    "pyinstaller>=6.22.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["shared", "server", "desktop"]
+
+[tool.uv.sources]
+transivar-shared = { workspace = true }
+transivar-server = { workspace = true }
+transivar-desktop = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["server/tests", "desktop/tests"]
+testpaths = ["server/tests", "desktop/tests"]
+addopts = "-q --import-mode=importlib --strict-markers"
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
+qt_api = "pyside6"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PT"]
+# RUF001-003 : le français utilise l'apostrophe et les tirets typographiques.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+"outils/**" = ["S603"]
+# Requêtes fixes : aucune valeur extérieure n'y entre.
+"outils/charge.py" = ["S603", "S608"]
+# Fichiers générés.
+"**/migrations/versions/**" = ["E501"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["shared/src", "server/src", "desktop/src"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["sqlcipher3.*", "tesserocr.*", "pypdfium2.*"]
+ignore_missing_imports = true

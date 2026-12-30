@@ -1,0 +1,326 @@
+{
+  "pays": "TN",
+  "libelle": "Tunisie, règles de départ",
+  "debut": "2025-01-01",
+  "contenu": {
+    "exigences": [
+      {
+        "code": "FACTURE_COMMERCIALE",
+        "libelle": "Facture commerciale"
+      },
+      {
+        "code": "LISTE_COLISAGE",
+        "libelle": "Liste de colisage"
+      },
+      {
+        "code": "CONNAISSEMENT",
+        "libelle": "Connaissement maritime",
+        "mode": "maritime"
+      },
+      {
+        "code": "LTA",
+        "libelle": "Lettre de transport aérien",
+        "mode": "aerien"
+      },
+      {
+        "code": "CMR",
+        "libelle": "Lettre de voiture CMR",
+        "mode": "routier"
+      },
+      {
+        "code": "TITRE_DOMICILIE",
+        "libelle": "Facture domiciliée ou titre de commerce extérieur",
+        "sens": "import",
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "CERTIFICAT_ORIGINE",
+        "libelle": "Certificat d'origine",
+        "sens": "import",
+        "obligatoire": false,
+        "avant_depot": true,
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "AMC",
+        "libelle": "Autorisation de mise à la consommation (contrôle technique)",
+        "sens": "import",
+        "condition": "controle_technique",
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "AUTORISATION_IMPORTATION",
+        "libelle": "Autorisation d'importation",
+        "sens": "import",
+        "condition": "autorisation_importation",
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "CERTIFICAT_PHYTOSANITAIRE",
+        "libelle": "Certificat phytosanitaire",
+        "condition": "codes_ngp",
+        "codes_ngp": [
+          "06",
+          "07",
+          "08",
+          "10",
+          "12"
+        ],
+        "a_verifier": true
+      },
+      {
+        "code": "CERTIFICAT_VETERINAIRE",
+        "libelle": "Certificat vétérinaire",
+        "condition": "codes_ngp",
+        "codes_ngp": [
+          "01",
+          "02",
+          "04"
+        ],
+        "a_verifier": true
+      },
+      {
+        "code": "FICHE_SECURITE",
+        "libelle": "Fiche de données de sécurité",
+        "condition": "dangereuse",
+        "a_verifier": true
+      },
+      {
+        "code": "FACTURE_DEFINITIVE",
+        "libelle": "Facture définitive domiciliée",
+        "sens": "export",
+        "a_verifier": true
+      },
+      {
+        "code": "JUSTIFICATIF_PAIEMENT",
+        "libelle": "Quittance des droits et taxes",
+        "sens": "import",
+        "avant_depot": false,
+        "a_verifier": true
+      }
+    ],
+    "etapes": [
+      {
+        "code": "DOMICILIATION",
+        "libelle": "Titre domicilié en banque",
+        "sens": "import",
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "CONTROLE_TECHNIQUE",
+        "libelle": "Contrôle technique terminé",
+        "sens": "import",
+        "condition": "controle_technique",
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "ARRIVEE",
+        "libelle": "Arrivée de la marchandise",
+        "sens": "import",
+        "suivi": "arrivee"
+      },
+      {
+        "code": "DEPOT",
+        "libelle": "Déclaration déposée",
+        "suivi": "depot"
+      },
+      {
+        "code": "PAIEMENT",
+        "libelle": "Droits et taxes payés",
+        "sens": "import",
+        "suivi": "paiement"
+      },
+      {
+        "code": "BAE",
+        "libelle": "Bon à enlever obtenu",
+        "suivi": "bae"
+      },
+      {
+        "code": "BON_SORTIE",
+        "libelle": "Bon à délivrer et bon de sortie",
+        "sens": "import",
+        "mode": "maritime",
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "ENLEVEMENT",
+        "libelle": "Marchandise enlevée",
+        "sens": "import",
+        "suivi": "enlevement"
+      },
+      {
+        "code": "RETOUR_CONTENEUR",
+        "libelle": "Conteneurs vides restitués",
+        "sens": "import",
+        "condition": "conteneur",
+        "suivi": "conteneurs"
+      },
+      {
+        "code": "APUREMENT",
+        "libelle": "Dossier apuré auprès de la banque",
+        "sens": "import",
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "DEPART",
+        "libelle": "Départ de la marchandise",
+        "sens": "export",
+        "suivi": "depart"
+      },
+      {
+        "code": "RAPATRIEMENT",
+        "libelle": "Recettes d'exportation rapatriées",
+        "sens": "export",
+        "a_verifier": true
+      }
+    ],
+    "regimes": [
+      {
+        "code": "CONSOMMATION",
+        "libelle": "Mise à la consommation",
+        "sens": "import"
+      },
+      {
+        "code": "ADMISSION_TEMPORAIRE",
+        "libelle": "Admission temporaire",
+        "sens": "import",
+        "suspensif": true,
+        "a_verifier": true
+      },
+      {
+        "code": "ENTREPOT",
+        "libelle": "Entrepôt sous douane",
+        "sens": "import",
+        "suspensif": true,
+        "a_verifier": true
+      },
+      {
+        "code": "TRANSIT",
+        "libelle": "Transit",
+        "sens": "import",
+        "suspensif": true,
+        "a_verifier": true
+      },
+      {
+        "code": "EXPORTATION",
+        "libelle": "Exportation définitive",
+        "sens": "export"
+      },
+      {
+        "code": "EXPORTATION_TEMPORAIRE",
+        "libelle": "Exportation temporaire",
+        "sens": "export",
+        "suspensif": true,
+        "a_verifier": true
+      }
+    ],
+    "taxes": [
+      {
+        "code": "DD",
+        "libelle": "Droit de douane",
+        "formule": "VD * taux_dd / 100",
+        "source": "Tarif NGP, à saisir ou importer"
+      },
+      {
+        "code": "DC",
+        "libelle": "Droit de consommation",
+        "formule": "(VD + DD) * taux_dc / 100",
+        "si": "taux_dc > 0",
+        "a_verifier": true
+      },
+      {
+        "code": "FODEC",
+        "libelle": "FODEC",
+        "formule": "(VD + DD + DC) * 0.01",
+        "si": "fodec",
+        "a_verifier": true
+      },
+      {
+        "code": "TVA",
+        "libelle": "TVA",
+        "formule": "(VD + DD + DC + FODEC) * taux_tva / 100",
+        "source": "PwC, novembre 2026 : 19, 13 ou 7 %"
+      },
+      {
+        "code": "MAJORATION_TVA",
+        "libelle": "Majoration de TVA, importateur non assujetti",
+        "formule": "TVA * 0.25",
+        "si": "not assujetti",
+        "a_verifier": true
+      },
+      {
+        "code": "RPD",
+        "libelle": "Redevance de prestations douanières",
+        "formule": "max((DD + DC + FODEC + TVA + MAJORATION_TVA) * 0.03, 10)",
+        "a_verifier": true
+      },
+      {
+        "code": "AVANCE",
+        "libelle": "Avance sur impôt",
+        "formule": "(VD + DD + DC + FODEC + TVA + MAJORATION_TVA) * 0.10",
+        "si": "avance",
+        "a_verifier": true
+      }
+    ],
+    "delais": [
+      {
+        "code": "VALIDITE_TITRE",
+        "libelle": "Fin de validité du titre domicilié",
+        "sens": "import",
+        "depart": "etape",
+        "depart_code": "DOMICILIATION",
+        "duree": 6,
+        "unite": "mois",
+        "fin": "depot",
+        "rappel": 15,
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "VALIDITE_AUTORISATION",
+        "libelle": "Fin de validité de l'autorisation d'importation",
+        "sens": "import",
+        "condition": "autorisation_importation",
+        "depart": "document",
+        "depart_code": "AUTORISATION_IMPORTATION",
+        "duree": 12,
+        "unite": "mois",
+        "fin": "depot",
+        "rappel": 30,
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "REGULARISATION_DAE",
+        "libelle": "Régulariser la demande d'enlèvement",
+        "sens": "import",
+        "depart": "depot_dae",
+        "duree": 8,
+        "fin": "depot",
+        "rappel": 3,
+        "source": "Manuel des procédures à l'importation"
+      },
+      {
+        "code": "PRESENTATION_BANQUE",
+        "libelle": "Présenter le dossier à la banque",
+        "sens": "import",
+        "depart": "depot",
+        "duree": 1,
+        "unite": "mois",
+        "fin": "etape",
+        "fin_code": "APUREMENT",
+        "rappel": 7,
+        "source": "Manuel des procédures à l'importation",
+        "a_verifier": true
+      },
+      {
+        "code": "PIECES_ARRIVEE",
+        "libelle": "Réunir les pièces avant l'arrivée",
+        "sens": "import",
+        "depart": "arrivee_prevue",
+        "duree": 0,
+        "fin": "pieces",
+        "rappel": 5,
+        "source": "Rappel interne, sans base légale"
+      }
+    ]
+  }
+}

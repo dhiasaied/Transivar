@@ -1,0 +1,16 @@
+[project]
+name = "transivar-desktop"
+version = "0.1.0"
+description = "Application de bureau Transivar"
+requires-python = ">=3.13"
+dependencies = ["httpx>=0.29", "pyside6-essentials>=6.12", "segno>=1.6", "sqlcipher3>=0.7", "transivar-shared"]
+
+[project.gui-scripts]
+transivar = "transivar_desktop.application:lancer"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/transivar_desktop"]

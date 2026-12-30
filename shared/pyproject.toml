@@ -1,0 +1,13 @@
+[project]
+name = "transivar-shared"
+version = "0.1.0"
+description = "Contrats communs au serveur et au poste Transivar"
+requires-python = ">=3.13"
+dependencies = ["pydantic>=2.12"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/transivar_shared"]

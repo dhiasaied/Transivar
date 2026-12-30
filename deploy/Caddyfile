@@ -1,0 +1,20 @@
+{$TRANSIVAR_DOMAINE} {
+	tls {$TRANSIVAR_TLS}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	# Un document pèse 25 Mo au plus.
+	request_body {
+		max_size 30MB
+	}
+	reverse_proxy {
+		# Interroge le DNS de Docker : toutes les copies de l'API sont utilisées.
+		dynamic a api 8010 {
+			refresh 10s
+		}
+		lb_try_duration 5s
+		fail_duration 10s
+	}
+}

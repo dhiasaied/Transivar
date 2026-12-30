@@ -1,0 +1,150 @@
+name: transivar
+
+services:
+  base:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: transivar
+      POSTGRES_DB: transivar
+      POSTGRES_PASSWORD_FILE: /run/secrets/mot_de_passe_proprietaire
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8 --locale=C
+    secrets: [mot_de_passe_proprietaire, mot_de_passe_app, mot_de_passe_sauvegarde]
+    # Si le service de sauvegarde reste arrêté, les journaux retenus ne rempliront pas le disque.
+    command: ["postgres", "-c", "max_slot_wal_keep_size=20GB"]
+    logging: &journaux
+      driver: json-file
+      options: {max-size: 20m, max-file: "10"}
+    volumes:
+      - donnees:/var/lib/postgresql
+      - ./creer_roles.sql:/opt/transivar/creer_roles.sql:ro
+      - ./initialiser.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    networks: [interne]
+    healthcheck:
+      # -h : pendant la première initialisation, la base ne répond pas encore au réseau.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "transivar", "-d", "transivar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migration:
+    image: transivar-serveur:0.1.0
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+      target: serveur
+    command: ["transivar-migrer"]
+    secrets: [transivar_base_url, transivar_base_migration_url, transivar_cle_maitresse]
+    networks: [interne]
+    depends_on:
+      base:
+        condition: service_healthy
+
+  api:
+    image: transivar-serveur:0.1.0
+    restart: unless-stopped
+    environment:
+      TRANSIVAR_ENVIRONNEMENT: production
+      TRANSIVAR_DOCUMENTS_DOSSIER: /documents
+      TRANSIVAR_PAYS: ${TRANSIVAR_PAYS:-TN}
+      # Un processus Python n'utilise qu'un cœur à la fois.
+      WEB_CONCURRENCY: ${TRANSIVAR_PROCESSUS:-4}
+    logging: *journaux
+    secrets: [transivar_base_url, transivar_cle_maitresse]
+    volumes:
+      - documents:/documents
+    # « externe » : seulement pour joindre l'IA, si un administrateur l'active.
+    networks: [interne, externe]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 2
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8010/api/v1/systeme/pret', timeout=8)"
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  sauvegardes:
+    image: transivar-sauvegardes:0.1.0
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+      target: sauvegardes
+    restart: unless-stopped
+    environment:
+      TRANSIVAR_ENVIRONNEMENT: production
+      TRANSIVAR_DOCUMENTS_DOSSIER: /documents
+      TRANSIVAR_SAUVEGARDES_DOSSIER: /sauvegardes
+      TRANSIVAR_SAUVEGARDES_TRAVAIL: /travail
+      TRANSIVAR_SAUVEGARDES_HEURE: ${TRANSIVAR_SAUVEGARDES_HEURE:-2}
+      TRANSIVAR_SAUVEGARDES_JOURS: ${TRANSIVAR_SAUVEGARDES_JOURS:-30}
+      TZ: ${TZ:-Africa/Tunis}
+    logging: *journaux
+    secrets: [transivar_base_url, transivar_base_sauvegarde_url, transivar_cle_maitresse]
+    volumes:
+      - documents:/documents:ro
+      - ${TRANSIVAR_SAUVEGARDES:?Indiquez TRANSIVAR_SAUVEGARDES dans deploy/.env}:/sauvegardes
+      - travail:/travail
+    networks: [interne]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Laisse le temps de fermer la copie en cours.
+    stop_grace_period: 60s
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      TRANSIVAR_DOMAINE: ${TRANSIVAR_DOMAINE:?Indiquez TRANSIVAR_DOMAINE dans deploy/.env}
+      # « internal » : certificat d'entreprise. Une adresse électronique : Let's Encrypt.
+      TRANSIVAR_TLS: ${TRANSIVAR_TLS:-internal}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificats:/data
+    networks: [interne, externe]
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  # Aucun port de la base ou de l'API n'est publié : seul le proxy reçoit les postes.
+  interne:
+    internal: true
+  externe:
+
+volumes:
+  donnees:
+  documents:
+  travail:
+  certificats:
+
+secrets:
+  mot_de_passe_proprietaire:
+    file: ./secrets/mot_de_passe_proprietaire
+  mot_de_passe_app:
+    file: ./secrets/mot_de_passe_app
+  mot_de_passe_sauvegarde:
+    file: ./secrets/mot_de_passe_sauvegarde
+  transivar_base_url:
+    file: ./secrets/transivar_base_url
+  transivar_base_sauvegarde_url:
+    file: ./secrets/transivar_base_sauvegarde_url
+  transivar_cle_maitresse:
+    file: ./secrets/transivar_cle_maitresse
+  transivar_base_migration_url:
+    file: ./secrets/transivar_base_migration_url
